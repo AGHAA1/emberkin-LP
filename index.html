@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emberkin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A small companion that grows stronger when you do. Coming to Android.">
+<meta name="theme-color" content="#141833">
+<meta property="og:title" content="Emberkin">
+<meta property="og:description" content="You grow stronger together.">
+<meta property="og:image" content="https://aghaa1.github.io/emberkin-LP/preview.jpg">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Fraunces;src:url(fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Manrope;src:url(manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--mid:#0b0d17;--deep:#141833;--card:#161a2e;--fly:#d6e36f;--on:#1b2008;--cream:#f1dfc0;--teal:#5db7ae;--ink:#f2efea;--soft:#bdb8b0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--mid);color:var(--ink);font:400 17px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.says,.mark{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:460;text-wrap:balance;margin:0}
+h1{font-size:clamp(31px,8.6vw,62px);line-height:1.06;letter-spacing:-.015em}
+h2{font-size:clamp(31px,7.6vw,54px);line-height:1.08;letter-spacing:-.012em}
+p{margin:0;text-wrap:pretty}
+img,canvas{display:block;max-width:100%;height:auto}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--cream);outline-offset:4px}
+.wrap{width:min(1140px,100%);margin:auto;padding-inline:max(22px,env(safe-area-inset-left))}
+.soft{color:var(--soft)}
+.btn{min-height:56px;padding:0 30px;border:0;border-radius:14px;background:var(--fly);color:var(--on);font-weight:750;font-size:18px;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.calm{background:none;color:var(--teal);border:1.5px solid var(--teal)}
+.says{position:relative;width:fit-content;max-width:310px;margin-inline:auto;padding:11px 17px;border:1px solid var(--cream);border-radius:14px;background:var(--card);font-size:17px;line-height:1.36;font-weight:420;text-align:center}
+.says::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:var(--card);border:solid var(--cream);border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg)}
+.says span{display:block;transition:opacity .22s}
+.says.swap span{opacity:0}
+
+/* sky */
+.sky{position:relative;background:linear-gradient(var(--deep),var(--mid) 92%)}
+#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sky>.wrap{position:relative}
+header{display:flex;justify-content:space-between;align-items:baseline;padding-block:18px 14px}
+.mark{font-size:23px}
+header .soft{font-size:14px}
+.hero{display:grid;gap:12px;padding-bottom:44px}
+.hero h1{max-width:13em}
+.stage{justify-self:center;width:100%;max-width:460px}
+.bubble{display:flex;align-items:flex-end;min-height:72px}
+.pet{position:relative;width:min(74vw,42svh,330px);aspect-ratio:640/722;margin:-4px auto 0;border:0;background:none;padding:0;display:block;-webkit-tap-highlight-color:transparent}
+.pet img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}
+.pet img.on{opacity:1}
+.pet::before{content:"";position:absolute;inset:-4% -12%;background:radial-gradient(closest-side,#5db7ae42,#5a6fb81f 55%,#5a6fb800);opacity:var(--glow,.15);transition:opacity .8s}
+.pet i{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(closest-side,#fffbe6,#e8f0a688 45%,#e8f0a600);opacity:0;pointer-events:none}
+.pet.grow i{animation:burst 1s ease-out}
+.pet.hop{animation:hop .5s ease-out}
+@keyframes burst{0%{opacity:0;transform:scale(.3)}28%{opacity:.9}100%{opacity:0;transform:scale(1.25)}}
+@keyframes hop{35%{transform:translateY(-16px)}70%{transform:translateY(2px)}}
+
+/* the trail: 90 days */
+.trail{position:relative;margin-top:-26px}
+.trail svg{display:block;width:100%;overflow:visible}
+.trail input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab;touch-action:pan-y}
+.trail input:focus-visible+svg .ring{opacity:1}
+.ring{opacity:0;fill:none;stroke:var(--cream);stroke-width:2}
+.now{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
+.now b{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.act{display:grid;gap:10px;margin-top:4px}
+.act p{font-size:15px}
+
+.part{padding-block:clamp(76px,12vw,150px)}
+.two{display:grid;gap:26px;align-items:center}
+.copy{display:grid;gap:18px;justify-items:start;max-width:34em}
+.keep{list-style:none;margin:4px 0 0;padding:0;width:100%}
+.keep li{padding:13px 0;border-top:1px solid #ffffff1f;display:flex;justify-content:space-between;gap:16px}
+.keep span{color:var(--soft)}
+.fig{justify-self:center;width:min(100%,400px)}
+.fig .says{min-height:47px}
+.fig img,.fig canvas{width:min(80vw,350px);margin:-6px auto 0;aspect-ratio:640/722}
+.fig canvas{aspect-ratio:440/496}
+#fallpic{transition:none}
+
+.calmband{background:#0d1a24}
+#count{font-variant-numeric:tabular-nums}
+
+.quiet h2{font-size:clamp(38px,10.5vw,88px);line-height:1.02;max-width:11em}
+.quiet .cols{display:grid;gap:22px;margin-top:34px;max-width:900px}
+
+/* morning */
+.dawn{position:relative;isolation:isolate;overflow:hidden;padding-top:60px;background:linear-gradient(var(--mid),#12283a 30%,#2d5660 54%,#86a596 72%,#f1dfc0 86%)}
+.dawn .wrap{display:grid;justify-items:center;text-align:center;gap:18px}
+.dawn h2{max-width:12em}
+.hills{position:relative;margin-top:14px;padding-bottom:26px}
+.hills svg{position:absolute;inset:auto 0 0;width:100%;height:78%;z-index:-1}
+.hills img{width:min(84vw,400px);margin:auto}
+footer{position:relative;background:#0a1518;color:var(--soft);font-size:14px;padding-block:8px max(30px,env(safe-area-inset-bottom))}
+footer .wrap{display:grid;gap:8px}
+footer a{color:var(--ink);text-underline-offset:3px;width:fit-content;padding-block:8px}
+
+dialog{border:0;padding:0;color:var(--ink);background:var(--card);width:min(100%,460px);max-width:none;border-radius:16px;margin:auto}
+dialog::backdrop{background:#05060cd9}
+dialog[open]{animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet{padding:26px 24px 26px;display:grid;gap:14px;position:relative}
+.sheet h2{font-size:29px;padding-right:44px}
+.sheet label{font-weight:650;font-size:15px}
+.sheet input[type=email]{width:100%;min-height:56px;margin-top:7px;padding:0 16px;border-radius:12px;border:1.5px solid #6f748c;background:var(--mid);color:var(--ink);font-size:17px}
+.sheet input[type=email]:focus{outline:0;border-color:var(--fly)}
+.sheet .soft{font-size:15px}
+.trap{position:absolute;left:-999em}
+.x{position:absolute;top:14px;right:12px;width:44px;height:44px;border:0;background:none;color:var(--soft);padding:12px}
+#msg{color:var(--cream);font-size:15px}#msg:empty{display:none}
+.done img{width:190px;margin:-6px auto -14px}
+.done{text-align:center;justify-items:center}.done h2{padding:0 30px}
+[hidden]{display:none!important}
+
+@media(max-width:560px){dialog{margin:auto 0 0;width:100%;border-radius:18px 18px 0 0}.sheet{padding-bottom:max(26px,env(safe-area-inset-bottom))}.act .btn{width:100%}}
+@media(max-width:859px) and (max-height:690px){header{padding-block:12px 8px}.hero{gap:8px}.hero h1{font-size:28px}.pet{width:min(74vw,33svh)}.trail{margin-top:-44px}.now b{font-size:23px}}
+@media(min-width:860px){
+.hero{grid-template-columns:1.02fr 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:60px;min-height:min(780px,calc(100svh - 72px));padding-bottom:30px}
+.hero h1{grid-area:2/1;align-self:end}
+.act{grid-area:3/1;justify-items:start;margin-top:22px;align-self:start;gap:16px}
+.act p{font-size:17px;max-width:27em}
+.stage{grid-area:1/2/5/3;align-self:center;max-width:500px}
+.pet{width:min(410px,50svh)}
+.two{grid-template-columns:1fr 1fr;gap:70px}.two.flip .fig{order:-1}
+.fig img,.fig canvas{width:100%}
+.quiet .cols{grid-template-columns:1fr 1fr;gap:60px}
+.hills{margin-top:-10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="sky">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <header><div class="mark">Emberkin</div><div class="soft">For Android, 18+</div></header>
+    <main class="hero">
+      <h1>Quit porn with someone who grows when you do.</h1>
+      <div class="stage">
+        <div class="bubble"><div class="says" id="says"><span>I can barely keep my ears up yet. Help me get stronger?</span></div></div>
+        <button class="pet" id="pet" aria-label="Your companion. Tap to say hello."><img class="on" src="img/still1.webp" alt=""><img alt=""><i></i></button>
+        <div class="trail">
+          <input id="day" type="range" min="0" max="600" value="0" step="1" aria-label="Days without porn">
+          <svg viewBox="0 0 460 96" aria-hidden="true"><path id="path" fill="none" stroke="#f1dfc055" stroke-width="1.5" stroke-dasharray="1 7" stroke-linecap="round" d="M12 82C90 86 130 66 205 66S330 58 448 18"/><path id="gone" fill="none" stroke="#d6e36f" stroke-width="2" stroke-linecap="round" d="M12 82C90 86 130 66 205 66S330 58 448 18"/><g id="marks"></g><g id="fly"><circle r="30" fill="url(#g)"/><circle class="ring" r="15"/><circle r="8" fill="#d6e36f"/></g><defs><radialGradient id="g"><stop stop-color="#d6e36f" stop-opacity=".5"/><stop offset="1" stop-color="#d6e36f" stop-opacity="0"/></radialGradient></defs></svg>
+        </div>
+        <div class="now"><b id="dn">Day 0</b><span class="soft" id="hint">Drag the light to day 90</span></div>
+      </div>
+      <div class="act">
+        <button class="btn" data-remind>Remind me</button>
+        <p class="soft">Emberkin isn’t out yet. Get one email the day it opens on Google Play.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<section class="part"><div class="wrap two">
+  <div class="copy">
+    <h2>If you slip, it feels it too.</h2>
+    <p class="soft">It goes back to its smallest form. It won’t shame you, and it won’t leave. You start again the same day.</p>
+    <ul class="keep">
+      <li>Its strength<span>starts over</span></li>
+      <li>The bond between you<span>stays</span></li>
+      <li>Your best streak<span>stays</span></li>
+      <li>Everything you achieved<span>stays</span></li>
+    </ul>
+  </div>
+  <div class="fig" id="fall">
+    <div class="says" id="fallsays"><span>I’m not afraid anymore.</span></div>
+    <img id="fallpic" src="img/fall-still.webp" width="640" height="722" loading="lazy" alt="The companion shrinking from its strong form back to its smallest one">
+  </div>
+</div></section>
+
+<section class="part calmband"><div class="wrap two flip">
+  <div class="copy">
+    <h2>Is it hard right now? Breathe with it.</h2>
+    <p class="soft">One minute, right here. In the app this is one tap away, next to other ways through an urge.</p>
+    <button class="btn calm" id="breathe">Start breathing</button>
+  </div>
+  <div class="fig">
+    <div class="says" id="bsays" aria-live="polite"><span>I’m here. Whenever you’re ready.</span></div>
+    <canvas id="lung" width="440" height="496" role="img" aria-label="The companion breathing slowly with you"></canvas>
+  </div>
+</div></section>
+
+<section class="part quiet"><div class="wrap">
+  <h2>Nobody has to know you’re here.</h2>
+  <div class="cols">
+    <p>No account and no sign-in. No ads and no tracking. What you tell Emberkin stays on your phone, encrypted.</p>
+    <p class="soft">Reminders can use discreet wording, so a notification never says what the app is for.</p>
+  </div>
+</div></section>
+
+<section class="dawn">
+  <div class="wrap">
+    <h2>It’s waiting for day one.</h2>
+    <button class="btn" data-remind>Remind me</button>
+  </div>
+  <div class="hills">
+    <svg viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#6f9489" d="M0 150C180 60 330 130 520 110S900 20 1200 120V400H0Z"/><path fill="#2f5a5c" d="M0 210C220 130 380 240 610 190S1000 150 1200 220V400H0Z"/><path fill="#0a1518" d="M0 320C260 250 420 300 640 290S1010 260 1200 310V401H0Z"/></svg>
+    <img src="img/morning.webp" width="640" height="722" loading="lazy" alt="The companion at day 90, strong, with a small crown of light">
+  </div>
+</section>
+<footer><div class="wrap">
+  <p>Emberkin is a self-help companion for adults, not medical treatment. If you’re struggling, please talk to a doctor or therapist.</p>
+  <a href="mailto:emberkin.support@gmail.com">Contact</a>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <form class="sheet" id="form">
+    <button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
+    <h2 id="dt">I’ll let you know when I’m ready.</h2>
+    <p class="soft">One email, on the day Emberkin opens on Google Play. The subject only says “Emberkin is ready”.</p>
+    <div><label for="email">Your email</label><input id="email" name="email" type="email" required maxlength="200" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p id="msg" role="alert"></p>
+    <button class="btn" id="send">Remind me</button>
+    <p class="soft">Used for this one email, then deleted. Never shared.</p>
+  </form>
+  <div class="sheet done" id="done" hidden>
+    <img src="img/still3.webp" alt="" loading="lazy" width="640" height="722">
+    <h2 tabindex="-1">See you soon.</h2>
+    <p class="soft">You’re on the list. If today is hard, the breathing minute on this page is always open.</p>
+    <button class="btn" data-close>Done</button>
+  </div>
+</dialog>
+
+<script>
+// ---------------------------------------------------------------
+// SETUP: paste your Google Apps Script web app link between the
+// quotes (see SETUP.md). Until then nobody can sign up.
+const SIGNUP_URL = 'https://script.google.com/macros/s/AKfycbwpwtEiCGpHWHS8vLSrVC2cOiAHDl72K0LPh8z6-t-Hsx3NM2t45XKWWML27NIHhpqUNg/exec';
+// ---------------------------------------------------------------
+{
+const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pic = n => (window.INLINE || {})[n] || 'img/' + n;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const say = (el, t) => { const s = el.firstElementChild; if (el.t === t || (!el.t && s.textContent === t)) return; el.t = t; el.classList.add('swap'); clearTimeout(el.c); el.c = setTimeout(() => { s.textContent = t.replace(/'/g, '’'); el.classList.remove('swap'); }, 200); };
+
+// Stars
+const sky = $('#stars');
+let skyW = 0;
+const stars = () => {
+  const w = sky.clientWidth, h = sky.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+  if (w === skyW) return; skyW = w;
+  sky.width = w * d; sky.height = h * d;
+  const c = sky.getContext('2d'); c.scale(d, d);
+  let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < w * h / 5200; i++) { const y = r() ** 1.3 * h; c.globalAlpha = (.25 + r() * .6) * (1 - y / h * .7); c.fillStyle = r() > .85 ? '#f1dfc0' : '#dfe4ff'; c.beginPath(); c.arc(r() * w, y, .5 + r() * .8, 0, 7); c.fill(); }
+};
+stars(); addEventListener('resize', stars);
+
+// The trail
+const STAGES = [
+  [0, 'I can barely keep my ears up yet. Help me get stronger?'],
+  [5, 'I can open my eyes properly now. Thank you for staying strong.'],
+  [10, "Look how much I've grown. That was you, every single day."],
+  [15, "I feel strong. Please don't let me fall back now."],
+  [30, 'Something changed in me. In you too, I think.'],
+  [60, "I'm not afraid anymore. Let's guard this together."],
+  [90, 'Everything I can be, I am. Because you never gave up on me.']];
+const HELLO = ["Hi. I'm glad you're here.", 'We could do this together, you and me.', "I'd remember you. I remember everything we get through."];
+const input = $('#day'), path = $('#path'), gone = $('#gone'), pet = $('#pet'), imgs = pet.querySelectorAll('img');
+const len = path.getTotalLength();
+gone.style.strokeDasharray = len;
+$('#marks').innerHTML = STAGES.map((_, i) => { const p = path.getPointAtLength(len * i / 6); return `<circle cx="${p.x}" cy="${p.y}" r="4"/>`; }).join('');
+const marks = [...$('#marks').children];
+let cur = 0, front = 0, ticket = 0;
+const cache = {};
+const load = n => cache[n] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i.src); i.onerror = () => { delete cache[n]; no(); }; i.src = pic(n); });
+const put = src => { const b = imgs[front ^= 1]; b.src = src; b.classList.add('on'); imgs[front ^ 1].classList.remove('on'); };
+async function show(n, up) {
+  const my = ++ticket;
+  try {
+    const s = await load(`still${n}.webp`); if (my !== ticket) return;
+    if (up !== null) { put(s); pet.classList.remove('grow'); if (up) { void pet.offsetWidth; pet.classList.add('grow'); } }
+    if (still) return;
+    const [m] = await Promise.all([load(`stage${n}.webp`), wait(up === null ? 0 : 600)]);
+    if (my === ticket) put(m);
+  } catch {}
+}
+function at(v) {
+  const x = v / 100, i = Math.min(5, Math.floor(x)), day = Math.floor(STAGES[i][0] + (STAGES[i + 1][0] - STAGES[i][0]) * (x - i) + 1e-6);
+  const p = path.getPointAtLength(len * v / 600), s = Math.floor(x + 1e-6);
+  $('#fly').setAttribute('transform', `translate(${p.x} ${p.y})`);
+  gone.style.strokeDashoffset = len * (1 - v / 600);
+  marks.forEach((m, k) => { m.setAttribute('fill', k <= s ? '#d6e36f' : '#0b0d17'); m.setAttribute('stroke', k <= s ? '#d6e36f' : '#8f8b8a'); });
+  $('#dn').textContent = 'Day ' + day; input.setAttribute('aria-valuetext', 'Day ' + day);
+  if (s !== cur) { pet.style.setProperty('--glow', .15 + s * .14); show(s + 1, s > cur); cur = s; say($('#says'), STAGES[s][1]); $('#hint').textContent = s === 6 ? 'Its final form' : s ? 'Keep going, up to day 90' : 'Drag the light to day 90'; }
+}
+let touched = false;
+const mine = () => { touched = true; };
+['pointerdown', 'keydown'].forEach(e => input.addEventListener(e, mine));
+input.addEventListener('input', () => { mine(); at(+input.value); });
+at(0); show(1, null);
+// It walks the first ten days by itself, then leaves the light to you.
+if (!still) setTimeout(() => {
+  let v = 0, last = 0;
+  const step = t => { if (touched) return; const dt = last ? Math.min(50, t - last) : 0; last = t; v = Math.min(200, v + dt * .034); input.value = v; at(v); if (v < 200) requestAnimationFrame(step); };
+  if (!touched) requestAnimationFrame(step);
+}, 2600);
+let hi = 0;
+pet.addEventListener('click', () => { mine(); say($('#says'), HELLO[hi++ % HELLO.length]); pet.classList.remove('hop'); void pet.offsetWidth; pet.classList.add('hop'); });
+
+// If you slip
+const AFTER = "I'm small again, but I'm still here. We start again today, together.";
+let fallSrc;
+const near = new IntersectionObserver(es => { if (es[0].isIntersecting) { near.disconnect(); fallSrc = fetch(pic('fall.webp')).then(r => r.ok ? r.blob() : Promise.reject()).then(b => URL.createObjectURL(b)).catch(() => pic('fall.webp')); } }, { rootMargin: '900px' });
+const seen = new IntersectionObserver(async es => {
+  if (!es[0].isIntersecting) return; seen.disconnect();
+  if (still) { $('#fallpic').src = pic('still1.webp'); return say($('#fallsays'), AFTER); }
+  const s = await (fallSrc || pic('fall.webp')), p = $('#fallpic');
+  p.onload = async () => { p.onload = null; await wait(900); say($('#fallsays'), 'I can feel it slipping away…'); await wait(3600); say($('#fallsays'), AFTER); };
+  p.src = s;
+}, { threshold: .65 });
+near.observe($('#fall')); seen.observe($('#fall'));
+
+// One minute of breathing: 4 in, 2 hold, 6 out, five times (as in the app)
+const cv = $('#lung'), cx = cv.getContext('2d'), sheet = new Image();
+let shown = -1;
+const lung = f => { const i = Math.round(f * 23); if (i === shown || !sheet.naturalWidth) return; shown = i; cx.clearRect(0, 0, 440, 496); cx.drawImage(sheet, i % 6 * 440, (i / 6 | 0) * 496, 440, 496, 0, 0, 440, 496); };
+sheet.onload = () => lung(0);
+const sheetNear = new IntersectionObserver(es => { if (es[0].isIntersecting) { sheetNear.disconnect(); sheet.src = pic('breath.webp'); } }, { rootMargin: '900px' });
+sheetNear.observe(cv);
+let run = 0;
+const bb = $('#breathe'), bs = $('#bsays'), ease = x => (1 - Math.cos(Math.PI * x)) / 2;
+bb.addEventListener('click', () => {
+  if (run) { run = 0; bb.textContent = 'Start breathing'; lung(0); return say(bs, "I'm here. Whenever you're ready."); }
+  const id = run = performance.now(); bb.textContent = 'Stop';
+  if (innerWidth < 860) cv.scrollIntoView({ block: 'center' });
+  const tick = now => {
+    if (run !== id) return;
+    const t = Math.max(0, now - id) / 1000, s = t % 12;
+    if (t >= 60) { run = 0; bb.textContent = 'Breathe again'; lung(0); return say(bs, 'We did it. That minute was yours.'); }
+    lung(s < 4 ? ease(s / 4) : s < 6 ? 1 : 1 - ease((s - 6) / 6));
+    say(bs, s < 4 ? 'Breathe in' : s < 6 ? 'Hold it gently' : 'Slowly out');
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+});
+
+// Remind me
+const dlg = $('#dlg'), form = $('#form'), done = $('#done'), msg = $('#msg'), send = $('#send');
+document.querySelectorAll('[data-remind]').forEach(b => b.addEventListener('click', () => { touched = true; dlg.showModal(); if (done.hidden) $('#email').focus(); }));
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+form.addEventListener('submit', async e => {
+  e.preventDefault(); msg.textContent = '';
+  if (!SIGNUP_URL) { msg.textContent = "Sign-up isn’t switched on yet. Please come back soon."; return; }
+  send.disabled = true; send.textContent = 'Saving…';
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+  try {
+    const r = await fetch(SIGNUP_URL, { method: 'POST', body: new URLSearchParams(new FormData(form)), signal: stop.signal });
+    const j = await r.json();
+    if (!j.ok) throw j.error;
+    form.reset(); form.hidden = true; done.hidden = false; done.querySelector('h2').focus();
+  } catch (err) {
+    msg.textContent = err === 'email' ? "That email doesn’t look right. Can you check it?" : "That didn’t go through. Please check your connection and try again.";
+  }
+  clearTimeout(timer); send.disabled = false; send.textContent = 'Remind me';
+});
+}
+</script>
+</body>
+</html>
